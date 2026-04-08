@@ -58,6 +58,24 @@ def _published_days_ago(video: ScoredVideo) -> str:
     return f"已发布 {days} 日"
 
 
+def _ratio_heat(ratio: float) -> str:
+    if ratio >= 1:
+        return "🔥🔥🔥"
+    if ratio >= 0.3:
+        return "🔥🔥"
+    if ratio >= 0.08:
+        return "🔥"
+    return ""
+
+
+def _ratio_label(video: ScoredVideo) -> str:
+    ratio = float(video.subscriber_view_ratio or 0)
+    if ratio <= 0:
+        return "暂无"
+    heat = _ratio_heat(ratio)
+    return f"{ratio:.2f}{(' ' + heat) if heat else ''}"
+
+
 def _warnings_summary(warnings: list[str]) -> list[dict[str, str]]:
     rows: list[dict[str, str]] = []
     for warning in warnings:
@@ -208,7 +226,8 @@ def _sample_content_lines(videos: list[ScoredVideo], *, limit: int = 5) -> list[
             published = _format_published_at(v.published_at).split(" ")[0]
             lines.append(
                 f"{idx}. [{v.title[:72]}]({v.url})\n"
-                f"{v.channel_title[:24]} | {_format_views(v)} | {published} | {_published_days_ago(v)} | OHS {v.ohs:.1f} | {tags}"
+                f"{v.channel_title[:24]} | {_format_views(v)} | 播放/粉丝比 {_ratio_label(v)}\n"
+                f"OHS {v.ohs:.1f} | {tags} | {published} | {_published_days_ago(v)}"
             )
         blocks.append("\n\n".join(lines))
     return blocks or ["- 暂无样本"]

@@ -532,6 +532,26 @@ def render_html_report(*, title: str, videos: list[ScoredVideo], warnings: list[
       .title-link {{
         text-wrap: balance;
       }}
+      .video-card {{
+        position: relative;
+        overflow: hidden;
+      }}
+      .video-card::after {{
+        content: "";
+        position: absolute;
+        inset: auto -20% -45% auto;
+        width: 180px;
+        height: 180px;
+        background: radial-gradient(circle, rgba(56,189,248,0.16), transparent 65%);
+        pointer-events: none;
+      }}
+      .score-pill {{
+        background: linear-gradient(135deg, rgba(14,165,233,0.24), rgba(251,191,36,0.14));
+        border: 1px solid rgba(125, 211, 252, 0.22);
+      }}
+      .meta-line {{
+        color: rgba(226,232,240,0.88);
+      }}
     </style>
   </head>
   <body class="text-slate-100">
@@ -673,6 +693,12 @@ def render_html_report(*, title: str, videos: list[ScoredVideo], warnings: list[
         if (r >= 0.08) return '🔥';
         return '';
       }}
+      function ratioLabel(ratio) {{
+        const r = Number(ratio || 0);
+        if (r <= 0) return '暂无';
+        const heat = ratioHeat(r);
+        return `${{r.toFixed(2)}}${{heat ? ' ' + heat : ''}}`;
+      }}
       function publishedDateOnly(value) {{
         return String(value || '').split(' ')[0] || '未知日期';
       }}
@@ -808,40 +834,36 @@ def render_html_report(*, title: str, videos: list[ScoredVideo], warnings: list[
           const shortDesc = desc.length > 180 ? desc.slice(0, 180) + '...' : desc;
           const tags = (v.content_tags || []).slice(0, 4).join(' / ') || '暂无标签';
           const ratio = Number(v.subscriber_view_ratio || 0);
-          const ratioText = ratio > 0 ? `${{ratio.toFixed(2)}} ${{ratioHeat(ratio)}}` : '暂无';
+          const ratioText = ratioLabel(ratio);
           const card = document.createElement('article');
-          card.className = 'soft rounded-2xl overflow-hidden';
+          card.className = 'video-card soft rounded-2xl overflow-hidden';
           const media = v.thumbnail_url
             ? `
-            <div class="bg-slate-900/50 aspect-video overflow-hidden">
-              <img src="${{escapeHtml(v.thumbnail_url)}}" alt="" referrerpolicy="no-referrer" loading="lazy" class="w-full h-full object-cover object-center" />
+            <div class="media-shell bg-slate-900/50 aspect-video overflow-hidden border-b border-slate-800/60">
+              <img src="${{escapeHtml(v.thumbnail_url)}}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.closest('.media-shell')?.remove()" class="w-full h-full object-cover object-center" />
             </div>`
             : '';
-          const contentClass = v.thumbnail_url ? 'grid grid-cols-[220px_1fr] gap-0' : 'block';
+          const contentClass = 'block';
           card.innerHTML = `
             <div class="${{contentClass}}">
               ${{media}}
               <div class="p-4 md:p-5">
-                <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start justify-between gap-4">
                   <div>
                     <div class="text-xs tracking-widest text-slate-400">${{escapeHtml(group.platform)}} · TOP ${{v.rank}}</div>
-                    <a href="${{escapeHtml(v.url)}}" target="_blank" rel="noreferrer" class="title-link block mt-1 font-semibold text-slate-100 hover:text-sky-300">${{escapeHtml(v.title)}}</a>
-                    <div class="mt-3 text-sm text-slate-300">${{escapeHtml(v.author || '')}} | ${{compact(v.views || 0)}} views | 播放/粉丝比 ${{escapeHtml(ratioText)}}</div>
+                    <a href="${{escapeHtml(v.url)}}" target="_blank" rel="noreferrer" class="title-link block mt-2 text-base md:text-lg font-semibold text-slate-50 hover:text-sky-300">${{escapeHtml(v.title)}}</a>
+                    <div class="meta-line mt-3 text-sm">${{escapeHtml(v.author || '')}} | ${{compact(v.views || 0)}} views | 播放/粉丝比 ${{escapeHtml(ratioText)}}</div>
                     <div class="mt-2 text-xs text-slate-400">OHS ${{Number(v.ohs).toFixed(1)}} | ${{escapeHtml(tags)}} | ${{escapeHtml(publishedDateOnly(v.published_at || ''))}} | ${{escapeHtml(publishedDays(v.published_at || ''))}}</div>
                   </div>
-                  <div class="text-right">
+                  <div class="score-pill shrink-0 rounded-2xl px-3 py-2 text-right">
                     <div class="text-lg font-bold">${{Number(v.ohs).toFixed(1)}}</div>
-                    <div class="text-[11px] text-slate-400">OHS 机会热度分</div>
+                    <div class="text-[11px] text-slate-300">OHS</div>
                   </div>
                 </div>
                 <div class="mt-4 flex flex-wrap gap-2 text-xs">
                   <span class="metric-chip rounded-full px-3 py-1">${{compact(v.velocity_vph)}} views/h</span>
                   <span class="metric-chip rounded-full px-3 py-1">时长 ${{escapeHtml(v.duration || '0:00')}}</span>
-                  <span class="metric-chip rounded-full px-3 py-1">平台 ${{escapeHtml(group.platform)}}</span>
-                </div>
-                <div class="mt-4 text-sm text-slate-300 leading-6">${{escapeHtml(shortDesc || '无描述摘要')}}</div>
-                <div class="mt-4 flex flex-wrap gap-2">
-                  ${{(v.content_tags || []).map(t => `<span class="px-2 py-1 rounded-full text-xs bg-slate-900/50 border border-slate-700/40">${{escapeHtml(t)}}</span>`).join('')}}
+                  ${{shortDesc ? `<span class="metric-chip rounded-full px-3 py-1">${{escapeHtml(shortDesc.slice(0, 28) + (shortDesc.length > 28 ? '...' : ''))}}</span>` : ''}}
                 </div>
               </div>
             </div>

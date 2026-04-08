@@ -53,6 +53,11 @@ def _format_published_at(value: str) -> str:
         return value
 
 
+def _published_days_ago(video: ScoredVideo) -> str:
+    days = max(0, int(video.age_hours // 24))
+    return f"已发布 {days} 日"
+
+
 def _warnings_summary(warnings: list[str]) -> list[dict[str, str]]:
     rows: list[dict[str, str]] = []
     for warning in warnings:
@@ -144,33 +149,66 @@ def _need_insights(videos: list[ScoredVideo]) -> list[str]:
 def _top_topic_ideas(videos: list[ScoredVideo]) -> list[str]:
     if not videos:
         return ["- 暂无足够样本生成选题建议。"]
-    fastest = max(videos, key=lambda x: x.velocity_vph)
-    overperformer = max(videos, key=lambda x: x.subscriber_view_ratio)
-    return [
-        f"1. 拆解《{fastest.title[:24]}》的起量逻辑：做成“我实测后告诉你值不值得做”的教程。",
-        "2. Claude Code / Cursor / Agent 工作流实战：一个人如何搭出自动化内容生产流。",
-        "3. 2026 年普通人最值得学的 5 个 AI 技能：从提效到副业变现。",
-        f"4. 围绕 {overperformer.channel_title[:18]} 的超体量案例，做一期“普通人怎么复制这条思路”。",
-        "5. AI 工具测评新标准：不只看炫技，重点看真实交付、效率和 ROI。",
-    ]
+    ranked = sorted(videos, key=lambda x: (x.ohs, x.velocity_vph), reverse=True)
+    picks: list[tuple[str, str, ScoredVideo]] = []
+    seen_markers: set[str] = set()
+    for video in ranked:
+        tags = set(video.content_tags[:3])
+        marker = "default"
+        title = ""
+        reason = ""
+        if ("教程/指南" in tags or "AI 工具" in tags) and "tutorial" not in seen_markers:
+            marker = "tutorial"
+            title = "做一条“从零到一”的工具实操大教程"
+            reason = "高分样本持续说明，用户最买单的还是“看完就能照做”的完整教程型内容。"
+        elif ("AI Agent" in tags or "开发者/技术人员" in tags) and "workflow" not in seen_markers:
+            marker = "workflow"
+            title = "做一条 AI Agent / 工作流落地实战"
+            reason = "高位样本证明，工作流题材只有落到具体产出链路，点击和停留才会一起起来。"
+        elif ("观点/评论" in tags or "行业新闻" in tags) and "trend" not in seen_markers:
+            marker = "trend"
+            title = "做一条“趋势 + 工具 + 赚钱场景”的落地分析"
+            reason = "趋势内容单讲观点偏虚，把它绑定工具和变现场景后，才更适合你的频道受众。"
+        elif video.subscriber_view_ratio > 0.05 and "case" not in seen_markers:
+            marker = "case"
+            title = "做一条“普通人也能复制”的黑马案例复盘"
+            reason = "超体量样本适合拿来做案例拆解，你的优势是把高手玩法翻译成普通人可执行版本。"
+        elif "compare" not in seen_markers:
+            marker = "compare"
+            title = "做一条工具横评或替代方案对比"
+            reason = "测评题如果有明确对比维度和结论，很容易承接搜索流量和决策型点击。"
+        if marker in seen_markers:
+            continue
+        seen_markers.add(marker)
+        picks.append((title, reason, video))
+        if len(picks) >= 5:
+            break
+
+    lines: list[str] = []
+    for idx, (title, reason, video) in enumerate(picks, start=1):
+        lines.append(
+            f"{idx}. {title}\n"
+            f"为什么做：{reason}\n"
+            f"参考样本：[{video.title[:28]}]({video.url})"
+        )
+    return lines
 
 
-def _sample_content_lines(videos: list[ScoredVideo], *, limit: int = 8) -> list[str]:
+def _sample_content_lines(videos: list[ScoredVideo], *, limit: int = 5) -> list[str]:
     grouped: dict[str, list[ScoredVideo]] = defaultdict(list)
     for video in videos:
         grouped[_platform_of(video)].append(video)
 
     blocks: list[str] = []
     for platform, items in sorted(grouped.items(), key=lambda x: len(x[1]), reverse=True):
-        ranked = sorted(items, key=lambda x: x.ohs, reverse=True)[:limit]
-        lines = [f"**{platform} TOP {min(limit, len(ranked))}**"]
+        ranked = sorted(items, key=lambda x: (x.ohs, x.velocity_vph), reverse=True)[:limit]
+        lines = [f"**{platform} TOP {len(ranked)}**"]
         for idx, v in enumerate(ranked, start=1):
             tags = " / ".join(v.content_tags[:3]) or "暂无标签"
+            published = _format_published_at(v.published_at).split(" ")[0]
             lines.append(
-                f"{idx}. {v.title[:72]}\n"
-                f"{v.channel_title[:24]} | {_format_views(v)} | {_format_published_at(v.published_at)}\n"
-                f"OHS {v.ohs:.1f} | {v.velocity_vph:.0f} views/h | {tags}\n"
-                f"{v.url}"
+                f"{idx}. [{v.title[:72]}]({v.url})\n"
+                f"{v.channel_title[:24]} | {_format_views(v)} | {published} | {_published_days_ago(v)} | OHS {v.ohs:.1f} | {tags}"
             )
         blocks.append("\n\n".join(lines))
     return blocks or ["- 暂无样本"]
@@ -262,7 +300,7 @@ def build_feishu_card(
                     "tag": "div",
                     "text": {
                         "tag": "lark_md",
-                        "content": "**二、热词观察**\n" + ("\n".join([f"- {term}" for term in hot_terms]) if hot_terms else "- 暂无热词"),
+                        "content": "**二、热词观察**\n" + (" / ".join(hot_terms) if hot_terms else "暂无热词"),
                     },
                 },
                 {

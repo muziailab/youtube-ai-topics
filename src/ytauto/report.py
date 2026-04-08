@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 from typing import Any
+from urllib.parse import urlparse, urlunparse
 
 from .scoring import ScoredVideo
 
@@ -32,6 +33,18 @@ def _format_compact(n: float) -> str:
     if value >= 1_000:
         return f"{value / 1_000:.1f}K"
     return f"{value:.0f}"
+
+
+def _secure_asset_url(url: str) -> str:
+    if not url:
+        return ""
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme == "http":
+            return urlunparse(parsed._replace(scheme="https"))
+    except Exception:
+        return url
+    return url
 
 
 def _platform_of(video: ScoredVideo) -> str:
@@ -215,7 +228,7 @@ def _platform_top_videos(videos: list[ScoredVideo], *, limit: int = 5) -> list[d
                         "published_at": _format_published_at(v.published_at),
                         "url": v.url,
                         "description": v.description,
-                        "thumbnail_url": v.thumbnail_url,
+                        "thumbnail_url": _secure_asset_url(v.thumbnail_url),
                         "duration": _format_duration(v.duration_seconds),
                         "velocity_vph": float(v.velocity_vph),
                         "subscriber_view_ratio": float(v.subscriber_view_ratio),
@@ -484,6 +497,8 @@ def render_html_report(*, title: str, videos: list[ScoredVideo], warnings: list[
       :root {{
         --card: rgba(17, 24, 39, 0.82);
         --card2: rgba(31, 41, 55, 0.72);
+        --accent: rgba(56, 189, 248, 0.95);
+        --warm: rgba(251, 191, 36, 0.95);
       }}
       html, body {{ font-family: Inter, ui-sans-serif, system-ui; }}
       body {{
@@ -491,24 +506,48 @@ def render_html_report(*, title: str, videos: list[ScoredVideo], warnings: list[
                     radial-gradient(900px 500px at 85% 18%, rgba(34,197,94,0.16), transparent 55%),
                     linear-gradient(180deg, #08111f 0%, #060913 100%);
       }}
+      .hero {{
+        background:
+          linear-gradient(135deg, rgba(14,165,233,0.18), rgba(251,191,36,0.10)),
+          rgba(15, 23, 42, 0.75);
+        border: 1px solid rgba(125, 211, 252, 0.18);
+        box-shadow: 0 24px 60px rgba(0,0,0,0.30);
+      }}
       .card {{
         background: var(--card);
         border: 1px solid rgba(148,163,184,0.14);
         box-shadow: 0 20px 55px rgba(0,0,0,0.35);
+        backdrop-filter: blur(14px);
       }}
       .card:hover {{ transform: translateY(-2px); }}
       .soft {{
         background: var(--card2);
         border: 1px solid rgba(148,163,184,0.14);
+        backdrop-filter: blur(10px);
+      }}
+      .metric-chip {{
+        background: rgba(15, 23, 42, 0.45);
+        border: 1px solid rgba(148,163,184,0.18);
+      }}
+      .title-link {{
+        text-wrap: balance;
       }}
     </style>
   </head>
   <body class="text-slate-100">
     <main class="max-w-7xl mx-auto px-4 py-10">
-      <header class="mb-8">
-        <div class="text-xs tracking-widest text-slate-400">DAILY SIGNAL REPORT</div>
-        <h1 class="text-3xl md:text-4xl font-extrabold mt-2">{safe_title}</h1>
-        <div class="text-slate-400 mt-2">生成日期：<span id="genDate"></span></div>
+      <header class="hero rounded-3xl p-6 md:p-8 mb-8">
+        <div class="text-xs tracking-[0.32em] text-sky-200/80">DAILY SIGNAL REPORT</div>
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mt-3">
+          <div>
+            <h1 class="text-3xl md:text-5xl font-extrabold">{safe_title}</h1>
+            <div class="text-slate-300 mt-3 max-w-3xl">围绕高表现内容、平台差异和可执行选题机会，帮助你更快判断今天该拍什么、怎么拍。</div>
+          </div>
+          <div class="soft rounded-2xl px-4 py-3 min-w-[220px]">
+            <div class="text-xs uppercase tracking-[0.24em] text-slate-400">Generated</div>
+            <div class="mt-2 text-lg font-semibold"><span id="genDate"></span></div>
+          </div>
+        </div>
       </header>
 
       <section class="card rounded-2xl p-6 transition-transform duration-200 mb-10">
@@ -627,6 +666,23 @@ def render_html_report(*, title: str, videos: list[ScoredVideo], warnings: list[
         if (h > 0) return `${{h}}:${{String(m).padStart(2, '0')}}:${{String(s).padStart(2, '0')}}`;
         return `${{m}}:${{String(s).padStart(2, '0')}}`;
       }}
+      function ratioHeat(ratio) {{
+        const r = Number(ratio || 0);
+        if (r >= 1) return '🔥🔥🔥';
+        if (r >= 0.3) return '🔥🔥';
+        if (r >= 0.08) return '🔥';
+        return '';
+      }}
+      function publishedDateOnly(value) {{
+        return String(value || '').split(' ')[0] || '未知日期';
+      }}
+      function publishedDays(value) {{
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '已发布未知';
+        const now = new Date();
+        const diff = Math.max(0, Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24)));
+        return `已发布 ${{diff}} 日`;
+      }}
 
       const cards = document.getElementById('insightCards');
       for (const c of DATA.insights) {{
@@ -744,39 +800,48 @@ def render_html_report(*, title: str, videos: list[ScoredVideo], warnings: list[
       const top5ByPlatform = document.getElementById('top5ByPlatform');
       for (const group of DATA.platform_top_videos || []) {{
         const section = document.createElement('section');
-        section.innerHTML = `<div class="flex items-baseline justify-between"><h3 class="text-lg font-bold">${{escapeHtml(group.platform)}}</h3><div class="text-xs text-slate-400">平台内独立排序</div></div>`;
+        section.innerHTML = `<div class="flex items-baseline justify-between"><h3 class="text-lg font-bold">${{escapeHtml(group.platform)}}</h3><div class="text-xs text-slate-400">按 OHS 从高到低</div></div>`;
         const grid = document.createElement('div');
         grid.className = 'grid grid-cols-1 xl:grid-cols-2 gap-4 mt-4';
         for (const v of group.items || []) {{
           const desc = (v.description || '').trim();
           const shortDesc = desc.length > 180 ? desc.slice(0, 180) + '...' : desc;
+          const tags = (v.content_tags || []).slice(0, 4).join(' / ') || '暂无标签';
+          const ratio = Number(v.subscriber_view_ratio || 0);
+          const ratioText = ratio > 0 ? `${{ratio.toFixed(2)}} ${{ratioHeat(ratio)}}` : '暂无';
           const card = document.createElement('article');
           card.className = 'soft rounded-2xl overflow-hidden';
+          const media = v.thumbnail_url
+            ? `
+            <div class="bg-slate-900/50 aspect-video overflow-hidden">
+              <img src="${{escapeHtml(v.thumbnail_url)}}" alt="" referrerpolicy="no-referrer" loading="lazy" class="w-full h-full object-cover object-center" />
+            </div>`
+            : '';
+          const contentClass = v.thumbnail_url ? 'grid grid-cols-[220px_1fr] gap-0' : 'block';
           card.innerHTML = `
-            <div class="grid grid-cols-[200px_1fr] gap-0">
-              <div class="bg-slate-900/50 aspect-video overflow-hidden">
-                ${{v.thumbnail_url ? `<img src="${{escapeHtml(v.thumbnail_url)}}" alt="" class="w-full h-full object-cover object-center" />` : `<div class="w-full h-full flex items-center justify-center text-slate-500 text-xs">No Thumbnail</div>`}}
-              </div>
-              <div class="p-4">
+            <div class="${{contentClass}}">
+              ${{media}}
+              <div class="p-4 md:p-5">
                 <div class="flex items-start justify-between gap-3">
                   <div>
                     <div class="text-xs tracking-widest text-slate-400">${{escapeHtml(group.platform)}} · TOP ${{v.rank}}</div>
-                    <a href="${{escapeHtml(v.url)}}" target="_blank" rel="noreferrer" class="block mt-1 font-semibold text-slate-100 hover:text-sky-300">${{escapeHtml(v.title)}}</a>
-                    <div class="mt-1 text-xs text-slate-400">${{escapeHtml(v.author || '')}} | ${{compact(v.views || 0)}} views | ${{escapeHtml(v.published_at || '')}}</div>
+                    <a href="${{escapeHtml(v.url)}}" target="_blank" rel="noreferrer" class="title-link block mt-1 font-semibold text-slate-100 hover:text-sky-300">${{escapeHtml(v.title)}}</a>
+                    <div class="mt-3 text-sm text-slate-300">${{escapeHtml(v.author || '')}} | ${{compact(v.views || 0)}} views | 播放/粉丝比 ${{escapeHtml(ratioText)}}</div>
+                    <div class="mt-2 text-xs text-slate-400">OHS ${{Number(v.ohs).toFixed(1)}} | ${{escapeHtml(tags)}} | ${{escapeHtml(publishedDateOnly(v.published_at || ''))}} | ${{escapeHtml(publishedDays(v.published_at || ''))}}</div>
                   </div>
                   <div class="text-right">
                     <div class="text-lg font-bold">${{Number(v.ohs).toFixed(1)}}</div>
                     <div class="text-[11px] text-slate-400">OHS 机会热度分</div>
                   </div>
                 </div>
-                <div class="mt-3 text-xs text-slate-300 flex flex-wrap gap-3">
-                  <span>${{escapeHtml(v.duration || '0:00')}}</span>
-                  <span>${{compact(v.velocity_vph)}} views/h</span>
-                  <span>播放/粉丝比 ${{Number(v.subscriber_view_ratio || 0).toFixed(2)}}</span>
+                <div class="mt-4 flex flex-wrap gap-2 text-xs">
+                  <span class="metric-chip rounded-full px-3 py-1">${{compact(v.velocity_vph)}} views/h</span>
+                  <span class="metric-chip rounded-full px-3 py-1">时长 ${{escapeHtml(v.duration || '0:00')}}</span>
+                  <span class="metric-chip rounded-full px-3 py-1">平台 ${{escapeHtml(group.platform)}}</span>
                 </div>
-                <div class="mt-3 text-sm text-slate-300">${{escapeHtml(shortDesc || '无描述摘要')}}</div>
-                <div class="mt-3 flex flex-wrap gap-2">
-                  ${{(v.content_tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-xs bg-slate-900/50 border border-slate-700/40">${{escapeHtml(t)}}</span>`).join('')}}
+                <div class="mt-4 text-sm text-slate-300 leading-6">${{escapeHtml(shortDesc || '无描述摘要')}}</div>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  ${{(v.content_tags || []).map(t => `<span class="px-2 py-1 rounded-full text-xs bg-slate-900/50 border border-slate-700/40">${{escapeHtml(t)}}</span>`).join('')}}
                 </div>
               </div>
             </div>

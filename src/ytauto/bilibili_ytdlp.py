@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
+from urllib.parse import urlparse, urlunparse
 import shutil
 import subprocess
 
@@ -53,6 +54,18 @@ def _run_json(cmd: list[str], *, timeout: int | None = None) -> dict:
     return json.loads(res.stdout)
 
 
+def _normalize_thumbnail_url(url: str) -> str:
+    if not url:
+        return ""
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme == "http":
+            return urlunparse(parsed._replace(scheme="https"))
+    except Exception:
+        return url
+    return url
+
+
 def fetch_recent_bilibili_videos_via_ytdlp(
     space_url: str,
     *,
@@ -97,7 +110,7 @@ def fetch_recent_bilibili_videos_via_ytdlp(
         )
         published_at = _published_at(str(detail.get("upload_date") or ""))
         thumbnails = detail.get("thumbnails") or []
-        thumb = str(thumbnails[-1].get("url")) if thumbnails else ""
+        thumb = _normalize_thumbnail_url(str(thumbnails[-1].get("url")) if thumbnails else "")
         out.append(
             BilibiliVideo(
                 video_id=str(detail.get("id") or webpage_url),

@@ -1,0 +1,7 @@
+.venv/
+config.toml
+cache/
+reports/
+__pycache__/
+.DS_Store
+

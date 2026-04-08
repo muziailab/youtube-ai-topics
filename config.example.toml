@@ -1,0 +1,75 @@
+[run]
+# 每次运行最多处理多少条视频（全部频道合并后的上限）。0 表示不限制。
+max_videos = 0
+# 单个外部抓取任务的超时时间，避免单个平台卡住整轮日报。
+fetch_timeout_seconds = 90
+
+[youtube]
+# 当前版本默认走 yt-dlp，可不填。
+api_key = ""
+
+[sources]
+# 旧版 YouTube 频道列表（兼容保留）
+channels_csv = "data/channels.csv"
+
+# 新版多平台账号源
+accounts_json = "data/accounts.json"
+
+[gemini]
+# 不填则自动回退到规则打标。
+api_key = ""
+# 你原需求中的模型名保留为默认值；如果后续你想换模型，这里改即可。
+model = "gemini-2.5-flash-preview-09-2025"
+
+# 标签缓存。建议开启，避免每天重复打标同一标题。
+cache_db_path = "cache/tag_cache.sqlite3"
+
+# 指数退避配置
+max_retries = 6
+initial_sleep_seconds = 1.0
+max_sleep_seconds = 20.0
+
+[report]
+output_dir = "reports"
+title = "AI 视频选题策略分析报告"
+
+[publish]
+# 如果你把 reports/ 挂到了静态站点，这里填站点 URL。
+# 例如：
+# public_base_url = "https://your-domain.com/youtube-ai-topics/reports"
+public_base_url = ""
+# 每次运行都会同步更新一个固定文件名，方便飞书里始终点击同一个链接。
+latest_filename = "latest.html"
+# GitHub Pages 默认可直接用 docs/。
+pages_output_dir = "docs"
+
+[email]
+enabled = false
+to = "muziailab@gmail.com"
+subject_prefix = "每日 AI 视频选题策略报告"
+
+# SMTP (以 Gmail 为例)
+smtp_host = "smtp.gmail.com"
+smtp_port = 587
+smtp_user = "YOUR_EMAIL@gmail.com"
+smtp_password = "APP_PASSWORD"
+from_email = "YOUR_EMAIL@gmail.com"
+
+[feishu]
+enabled = false
+
+# 飞书群机器人 webhook，例如：
+# https://open.feishu.cn/open-apis/bot/v2/hook/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+webhook = ""
+
+# 如果机器人开启了“签名校验”，填 secret；否则留空。
+secret = ""
+
+# 卡片标题前缀
+title_prefix = "每日 AI 视频选题策略报告"
+
+# 飞书应用模式（如果不用 webhook，而是用 app_id / app_secret 发消息）
+app_id = ""
+app_secret = ""
+receive_id_type = "chat_id"
+receive_id = ""

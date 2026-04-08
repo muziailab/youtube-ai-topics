@@ -1,0 +1,198 @@
+{
+  "theme": "AI 工具",
+  "dedupe_policy": {
+    "cross_platform_creator_rule": "prefer_platform_with_larger_follower_base",
+    "keep_secondary_platforms": true,
+    "status": "pending_runtime_resolution"
+  },
+  "platforms": {
+    "youtube": [
+      {
+        "display_name": "李厂长来了",
+        "url": "https://www.youtube.com/@lichangzhanglaile"
+      },
+      {
+        "display_name": "檀东东·Tango",
+        "url": "https://www.youtube.com/@Tan_Dongdong"
+      },
+      {
+        "display_name": "Tina Huang",
+        "url": "https://www.youtube.com/@TinaHuang1"
+      },
+      {
+        "display_name": "泛科學院",
+        "url": "https://www.youtube.com/@panscischool/videos"
+      },
+      {
+        "display_name": "回到Axton",
+        "url": "https://www.youtube.com/@axtonliu"
+      },
+      {
+        "display_name": "學長Ethan",
+        "url": "https://www.youtube.com/@TikTokEthan"
+      },
+      {
+        "display_name": "小船",
+        "url": "https://www.youtube.com/@LittleBoatTan/videos"
+      },
+      {
+        "display_name": "Planet Ai",
+        "url": "https://www.youtube.com/@planetai217/videos"
+      },
+      {
+        "display_name": "零度解说",
+        "url": "https://www.youtube.com/@lingdujieshuo/videos"
+      },
+      {
+        "display_name": "七七行銷筆記",
+        "url": "https://www.youtube.com/@77MediaBook/videos"
+      },
+      {
+        "display_name": "澳洲Henry",
+        "url": "https://www.youtube.com/@Henry-bg4mp/videos"
+      }
+    ],
+    "bilibili": [
+      {
+        "display_name": "秋芝2046",
+        "url": "https://space.bilibili.com/385670211?spm_id_from=333.337.0.0"
+      },
+      {
+        "display_name": "数字生命卡兹克",
+        "url": "https://space.bilibili.com/313468110/upload/video"
+      },
+      {
+        "display_name": "林亦LYi",
+        "url": "https://space.bilibili.com/4401694/upload/video"
+      },
+      {
+        "display_name": "赛文乔伊",
+        "url": "https://space.bilibili.com/39613022/upload/video"
+      },
+      {
+        "display_name": "Xuan_酱",
+        "url": "https://space.bilibili.com/14848367/upload/video"
+      },
+      {
+        "display_name": "Koji杨远骋at十字路口",
+        "url": "https://space.bilibili.com/505301413/upload/video"
+      },
+      {
+        "display_name": "Rico有三猫",
+        "url": "https://space.bilibili.com/10853906/upload/video"
+      },
+      {
+        "display_name": "田同学Tino",
+        "url": "https://space.bilibili.com/4778327/upload/video"
+      },
+      {
+        "display_name": "AI进化论-花生",
+        "url": "https://space.bilibili.com/14097567/upload/video"
+      }
+    ],
+    "xiaohongshu": [
+      {
+        "display_name": "杜老师AIGC",
+        "handle": "chill8848",
+        "url": "https://www.xiaohongshu.com/user/profile/5f11f2a50000000001007512?xsec_token=ABLSmjVUWFiHyw2-25Db_dW9URO5ejUoKY3PBUEdAw__4%3D&xsec_source=pc_search"
+      },
+      {
+        "display_name": "赛文乔伊",
+        "handle": "385791328",
+        "url": "https://www.xiaohongshu.com/user/profile/5c2d79f4000000000503e40e?xsec_token=ABuZDkM5DUd7GRyRuXCiko1FCjT7BhYFyS8_lAjMWhGNU%3D&xsec_source=pc_search"
+      },
+      {
+        "display_name": "AIGC成也",
+        "handle": "htc9799",
+        "url": "https://www.xiaohongshu.com/user/profile/65a4c3a4000000001f038ffd?xsec_token=ABk8lESH5bCGggXT9W1m5HCTd63GJsMNU70I7NwNa-xzE%3D&xsec_source=pc_search"
+      },
+      {
+        "display_name": "张咋啦",
+        "handle": "260679956",
+        "url": "https://www.xiaohongshu.com/user/profile/59757acd50c4b45e6e9a90df?xsec_token=ABVlDW4v4PEKfdqxI0HdYwBz6t64FVoznwEx3MZWumc74%3D&xsec_source=pc_search"
+      },
+      {
+        "display_name": "GenJi是真想教会你",
+        "handle": "491149024",
+        "url": "https://www.xiaohongshu.com/user/profile/5adc1c3c4eacab4bd57979f6?xsec_token=AB-TmwoC95qjWjJQ4oDpktKINAgJEuIOj0oi_AhttcHA4%3D&xsec_source=pc_search"
+      },
+      {
+        "display_name": "Rico有三猫",
+        "handle": "ricoartshop77",
+        "url": "https://www.xiaohongshu.com/user/profile/5a58e7124eacab59732d1785?xsec_token=ABIZdrrmP-_2wFLmj5ATWhmU8s5VgXGmesBr785uVoPTc=&xsec_source=pc_search"
+      },
+      {
+        "display_name": "AI教练振轩",
+        "handle": "9639762311",
+        "url": "https://www.xiaohongshu.com/user/profile/640c29eb000000001001c91b?xsec_token=AB201W7kOR2WEr0WHEyyGwkg8aN8Ov8wvoYSO-Ciud4r4%3D&xsec_source=pc_search"
+      },
+      {
+        "display_name": "六六AI研究所",
+        "handle": "liuliuxueai",
+        "url": "https://www.xiaohongshu.com/user/profile/66729a24000000000d0255ab?xsec_token=ABQtHPdn7NhnxH0jfDZZY2C30KD26zHxYM6ykvDIGeFtM%3D&xsec_source=pc_search"
+      }
+    ],
+    "wechat_official_accounts": [
+      {
+        "display_name": "36氪",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3264997043.xml"
+      },
+      {
+        "display_name": "量子位",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3236757533.xml"
+      },
+      {
+        "display_name": "AI前线",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3554086560.xml"
+      },
+      {
+        "display_name": "数字生命卡兹克",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3223096120.xml"
+      },
+      {
+        "display_name": "小互AI",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3931721816.xml"
+      },
+      {
+        "display_name": "开源AI项目落地",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3921606804.xml"
+      },
+      {
+        "display_name": "GitHub宝典",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3862526377.xml"
+      },
+      {
+        "display_name": "机器之心",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3073282833.xml"
+      },
+      {
+        "display_name": "通往AGI之路",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3933490096.xml"
+      },
+      {
+        "display_name": "WaytoAGI 实用指北",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3639138360.xml"
+      },
+      {
+        "display_name": "歸藏的AI工具箱",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3540975510.xml"
+      },
+      {
+        "display_name": "饼干哥哥AGI",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/2394281674.xml"
+      },
+      {
+        "display_name": "苍何",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3585152880.xml"
+      },
+      {
+        "display_name": "AGI Hunt",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3087832081.xml"
+      },
+      {
+        "display_name": "网罗灯下黑",
+        "feed_url": "https://wslslmsb.sealoshzh.site/feed/3565037632.xml"
+      }
+    ]
+  }
+}
